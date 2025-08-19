@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aprender a Ler – Passo a Passo</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827; /* gray-900 */
+      --muted:#94a3b8; /* slate-400 */
+      --text:#e5e7eb; /* gray-200 */
+      --brand:#22c55e; /* green-500 */
+      --brand-2:#06b6d4; /* cyan-500 */
+      --accent:#fbbf24; /* amber-400 */
+      --danger:#ef4444; /* red-500 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      background:radial-gradient(1200px 600px at 80% -10%,#1f2937 0%, var(--bg) 60%); color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:5; backdrop-filter:saturate(140%) blur(10px);
+      background:rgba(15,23,42,.7); border-bottom:1px solid rgba(148,163,184,.15)
+    }
+    .container{max-width:1100px; margin:0 auto; padding:20px}
+    .row{display:grid; gap:16px}
+    @media(min-width:860px){.row{grid-template-columns:1fr 1fr}}
+    h1{font-size:clamp(28px,4vw,42px); margin:10px 0}
+    h2{font-size:clamp(22px,2.5vw,28px); margin:18px 0 8px}
+    p{color:var(--muted)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid rgba(148,163,184,.15); border-radius:18px; padding:18px; box-shadow:0 10px 35px rgba(0,0,0,.35)}
+    .hero{display:grid; gap:16px; align-items:center}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(34,197,94,.15); color:#bbf7d0; border:1px solid rgba(34,197,94,.3); font-size:12px}
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap}
+    button, .btn{appearance:none; border:none; padding:12px 14px; border-radius:12px; font-weight:600; cursor:pointer; transition:.2s transform ease, .2s background ease;}
+    .btn-primary{background:linear-gradient(180deg, var(--brand), #16a34a); color:#052e16}
+    .btn-secondary{background:linear-gradient(180deg, var(--brand-2), #0891b2); color:#022c22}
+    .btn-ghost{background:transparent; border:1px solid rgba(148,163,184,.25); color:var(--text)}
+    button:active{transform:translateY(1px)}
+    .grid-letters{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px}
+    @media(max-width:520px){.grid-letters{grid-template-columns:repeat(4, minmax(0,1fr))}}
+    .tile{background:rgba(2,6,23,.6); border:1px solid rgba(148,163,184,.2); border-radius:16px; padding:18px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; aspect-ratio:1/1; cursor:pointer; transition:.2s transform ease, .2s background ease}
+    .tile:hover{transform:translateY(-2px); background:rgba(15,23,42,.8)}
+    .tile.small{font-size:22px}
+    .sound{font-weight:700; color:#f0f9ff}
+    .syllable{display:inline-flex; align-items:center; justify-content:center; min-width:64px; padding:10px 14px; border-radius:14px; border:1px dashed rgba(148,163,184,.4); margin:4px; cursor:pointer}
+    .syllable[data-draggable="true"]{background:rgba(56,189,248,.15)}
+    .dropzone{display:flex; gap:8px; flex-wrap:wrap; min-height:54px; padding:8px; background:rgba(2,6,23,.35); border:2px dashed rgba(148,163,184,.35); border-radius:14px}
+    .word-card{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px; background:rgba(2,6,23,.5); border:1px solid rgba(148,163,184,.2); border-radius:14px}
+    .progress{height:10px; background:rgba(148,163,184,.2); border-radius:999px; overflow:hidden}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg, var(--brand), var(--accent))}
+    .quiz{display:grid; gap:10px}
+    .option{padding:12px; border-radius:12px; border:1px solid rgba(148,163,184,.25); cursor:pointer}
+    .option.correct{border-color:#22c55e}
+    .option.wrong{border-color:#ef4444}
+    .story{line-height:1.6; font-size:18px}
+    .highlight{background:rgba(251,191,36,.15); padding:0 4px; border-radius:6px}
+    footer{opacity:.8; font-size:13px; padding:30px 0 60px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+      <div>
+        <span class="badge" aria-label="Curso básico">Leitura passo a passo</span>
+        <h1 style="margin:6px 0 0">Aprender a Ler</h1>
+        <p style="margin:4px 0 0">Letras → Sons → Sílabas → Palavras → Frases. Interativo e com áudio.</p>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Controles de leitura">
+        <button class="btn-ghost" id="toggle-voice" title="Ativar áudio">🔊 Voz</button>
+        <button class="btn-ghost" id="slow-mode" title="Leitura lenta">🐢 Lento</button>
+        <button class="btn-secondary" id="testar" title="Fazer um teste">Fazer teste</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app" aria-live="polite">
+
+    <!-- LETRAS E SONS -->
+    <section class="card" aria-labelledby="sec-letras">
+      <h2 id="sec-letras">1) Letras e sons</h2>
+      <p>Clique em uma letra para ouvir o som. Dica: mantenha pressionado para repetir devagar.</p>
+      <div class="grid-letters" id="letters"></div>
+      <div style="margin-top:12px" class="progress" aria-label="Progresso em letras">
+        <div class="bar" id="bar-letters" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- SILABAS -->
+    <section class="card" aria-labelledby="sec-silabas">
+      <h2 id="sec-silabas">2) Monte sílabas</h2>
+      <p>Arraste consoante + vogal para formar sílabas. Depois clique para ouvir.</p>
+      <div class="row">
+        <div>
+          <strong>Consoantes</strong>
+          <div id="cons" style="margin-top:8px"></div>
+          <strong>Vogais</strong>
+          <div id="vogs" style="margin-top:8px"></div>
+        </div>
+        <div>
+          <strong>Sílaba criada</strong>
+          <div class="dropzone" id="drop"></div>
+          <div style="margin-top:10px" class="toolbar">
+            <button class="btn-primary" id="btn-formar">Ouvir sílaba</button>
+            <button class="btn-ghost" id="btn-limpar">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PALAVRAS BÁSICAS -->
+    <section class="card" aria-labelledby="sec-palavras">
+      <h2 id="sec-palavras">3) Palavras fáceis</h2>
+      <p>Clique na palavra para ouvir. Use o botão “Soletrar” para ouvir letra por letra.</p>
+      <div class="row" id="words"></div>
+    </section>
+
+    <!-- LEITURA GUIADA -->
+    <section class="card" aria-labelledby="sec-historia">
+      <h2 id="sec-historia">4) Leitura guiada</h2>
+      <p>Leia a frase. Clique em uma palavra para ouvir apenas ela.</p>
+      <div class="story" id="story"></div>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn-secondary" id="ler-frase">Ler frase</button>
+        <button class="btn-ghost" id="pausar">Pausar</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="card" aria-labelledby="sec-quiz">
+      <h2 id="sec-quiz">5) Teste rápido</h2>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <footer class="container">
+      Feito com HTML, CSS e JavaScript. Dica: ative a Voz e use fones de ouvido.
+    </footer>
+  </main>
+
+  <script>
+    // ====== Utilidades de fala (Web Speech API) ======
+    const supportsSpeech = 'speechSynthesis' in window;
+    const voiceBtn = document.getElementById('toggle-voice');
+    let voiceOn = supportsSpeech;
+    let rate = 1.0;
+
+    function speak(text){
+      if(!voiceOn || !supportsSpeech) return; 
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      u.rate = rate;
+      speechSynthesis.speak(u);
+    }
+
+    voiceBtn.textContent = voiceOn ? '🔊 Voz ligada' : '🔇 Voz desligada';
+    voiceBtn.addEventListener('click', ()=>{
+      voiceOn = !voiceOn;
+      voiceBtn.textContent = voiceOn ? '🔊 Voz ligada' : '🔇 Voz desligada';
+      if(voiceOn) speak('Voz ativada');
+    });
+
+    const slowBtn = document.getElementById('slow-mode');
+    slowBtn.addEventListener('click', ()=>{
+      rate = rate === 1 ? .7 : 1;
+      slowBtn.textContent = rate === .7 ? '🐢 Lento: ON' : '🐢 Lento';
+      speak('Modo lento');
+    });
+
+    // ====== 1) Letras ======
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const lettersEl = document.getElementById('letters');
+    const bar = document.getElementById('bar-letters');
+    let learned = new Set();
+
+    alphabet.forEach(l => {
+      const t = document.createElement('button');
+      t.className = 'tile';
+      t.setAttribute('aria-label', 'Letra ' + l);
+      t.textContent = l;
+      let pressTimer;
+      t.addEventListener('mousedown', ()=>{
+        pressTimer = setTimeout(()=>{ rate=.7; speak(l); }, 220);
+      });
+      t.addEventListener('mouseup', ()=>{ clearTimeout(pressTimer); rate=1; });
+      t.addEventListener('mouseleave', ()=>{ clearTimeout(pressTimer); rate=1; });
+      t.addEventListener('click', ()=>{
+        learned.add(l); bar.style.width = Math.round((learned.size/alphabet.length)*100)+'%';
+        speak(l);
+        t.style.outline = '2px solid var(--brand)';
+      });
+      lettersEl.appendChild(t);
+    });
+
+    // ====== 2) Sílabas ======
+    const cons = 'B C D F G H J K L M N P Q R S T V X Z'.split(' ');
+    const vogs = 'A E I O U'.split(' ');
+    const consEl = document.getElementById('cons');
+    const vogsEl = document.getElementById('vogs');
+    const drop = document.getElementById('drop');
+
+    function makeChip(text){
+      const s = document.createElement('div');
+      s.className = 'syllable';
+      s.textContent = text;
+      s.draggable = true;
+      s.dataset.draggable = 'true';
+      s.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', text); });
+      s.addEventListener('click', ()=> speak(text));
+      return s;
+    }
+
+    cons.forEach(c=> consEl.appendChild(makeChip(c)));
+    vogs.forEach(v=> vogsEl.appendChild(makeChip(v)));
+
+    drop.addEventListener('dragover', e=> e.preventDefault());
+    drop.addEventListener('drop', e=>{
+      e.preventDefault();
+      const text = e.dataTransfer.getData('text/plain');
+      drop.appendChild(makeChip(text));
+    });
+
+    document.getElementById('btn-limpar').addEventListener('click', ()=> drop.innerHTML='');
+    document.getElementById('btn-formar').addEventListener('click', ()=>{
+      const parts = [...drop.querySelectorAll('.syllable')].map(el=>el.textContent);
+      const syl = parts.join('').replace(/\s+/g,'');
+      if(!syl) return;
+      speak(syl);
+      drop.innerHTML = `<div class="syllable">${syl}</div>`;
+    });
+
+    // ====== 3) Palavras ======
+    const wordsData = [
+      {w:'MAMÃE', hint:'Quem cuida de você?', syl:['MA','MÃE']},
+      {w:'PAPAI', hint:'Quem te abraça forte?', syl:['PA','PAI']},
+      {w:'BOLA', hint:'Brinquedo redondo', syl:['BO','LA']},
+      {w:'GATO', hint:'Animal que mia', syl:['GA','TO']},
+      {w:'CASA', hint:'Onde moramos', syl:['CA','SA']},
+      {w:'FADA', hint:'Ser mágico', syl:['FA','DA']}
+    ];
+
+    const wordsContainer = document.getElementById('words');
+    wordsData.forEach(item=>{
+      const card = document.createElement('div');
+      card.className = 'word-card';
+      const txt = document.createElement('div');
+      txt.innerHTML = `<div style="font-size:24px;font-weight:800;letter-spacing:1px">${item.w}</div><div style="color:var(--muted);font-size:13px">${item.hint}</div>`;
+      const actions = document.createElement('div');
+      const b1 = document.createElement('button'); b1.className='btn-secondary'; b1.textContent='Ouvir'; b1.onclick=()=> speak(item.w);
+      const b2 = document.createElement('button'); b2.className='btn-ghost'; b2.textContent='Soletrar'; b2.onclick=()=> item.w.split('').forEach((ch,i)=> setTimeout(()=>speak(ch), i*400));
+      actions.appendChild(b1); actions.appendChild(b2);
+      card.appendChild(txt); card.appendChild(actions);
+      wordsContainer.appendChild(card);
+    });
+
+    // ====== 4) Leitura guiada ======
+    const frase = 'A fada viu o gato na casa e pegou a bola.';
+    const storyEl = document.getElementById('story');
+
+    frase.split(' ').forEach(word=>{
+      const span = document.createElement('span');
+      span.className = 'highlight';
+      span.style.marginRight = '6px';
+      span.textContent = word.replace(/\.$/, '');
+      span.addEventListener('click', ()=> speak(span.textContent));
+      storyEl.appendChild(span);
+    });
+
+    document.getElementById('ler-frase').addEventListener('click', ()=> speak(frase));
+    document.getElementById('pausar').addEventListener('click', ()=> speechSynthesis.cancel());
+
+    // ====== 5) Quiz ======
+    const quiz = [
+      {q:'Qual sílaba forma a palavra BOLA?', options:['BO + LA','BA + LA','BO + LE'], a:0},
+      {q:'Qual animal faz miau?', options:['CÃO','GATO','SAPO'], a:1},
+      {q:'Qual é uma vogal?', options:['M','A','T'], a:1}
+    ];
+
+    const quizEl = document.getElementById('quiz');
+    let score=0, step=0;
+
+    function renderQuiz(){
+      const {q, options, a} = quiz[step];
+      quizEl.innerHTML = '';
+      const title = document.createElement('div');
+      title.innerHTML = `<strong>${step+1}/${quiz.length}</strong> — ${q}`;
+      quizEl.appendChild(title);
+      options.forEach((opt, i)=>{
+        const o = document.createElement('div');
+        o.className = 'option';
+        o.textContent = opt;
+        o.tabIndex = 0;
+        o.addEventListener('click', ()=> select(i));
+        o.addEventListener('keypress', (e)=>{ if(e.key==='Enter') select(i); });
+        quizEl.appendChild(o);
+      });
+    }
+
+    function select(i){
+      const correctIndex = quiz[step].a;
+      [...quizEl.querySelectorAll('.option')].forEach((el, idx)=>{
+        el.classList.toggle('correct', idx===correctIndex);
+        el.classList.toggle('wrong', idx!==correctIndex && idx===i);
+        el.style.pointerEvents = 'none';
+      });
+      if(i===correctIndex){ score++; speak('Muito bem!'); } else { speak('Quase!'); }
+      setTimeout(()=>{
+        step++;
+        if(step<quiz.length){ renderQuiz(); }
+        else { quizEl.innerHTML = `<div>Você acertou <strong>${score}</strong> de ${quiz.length}. <button class='btn-primary' id='retry'>Tentar de novo</button></div>`;
+          document.getElementById('retry').onclick=()=>{ score=0; step=0; renderQuiz(); };
+        }
+      }, 800);
+    }
+
+    renderQuiz();
+
+    // Botão "Fazer teste" do topo
+    document.getElementById('testar').addEventListener('click', ()=>{
+      window.scrollTo({top: document.getElementById('sec-quiz').offsetTop - 70, behavior:'smooth'});
+      speak('Vamos ao teste rápido');
+    });
+  </script>
+</body>
+</html>
